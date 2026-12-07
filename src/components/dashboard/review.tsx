@@ -1,0 +1,8 @@
+"use client";
+import { useForm } from "react-hook-form";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { api } from "@/lib/client-api";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/shared";
+export function ReviewForm() { const router = useRouter(); const { register, handleSubmit, reset, formState: { isSubmitting } } = useForm<{ message: string; rating: string }>(); return <section className="panel profile-form"><div className="panel-header"><h2>Bagikan Kisah Bahagia Anda</h2></div><p className="form-hint mb-5">Ulasan dapat dikirim setelah acara selesai dan akan ditinjau sebelum dipublikasikan.</p><form onSubmit={handleSubmit(async data => { try { await api("/api/data/testimonials", "POST", { ...data, rating: Number(data.rating) }); toast.success("Terima kasih. Ulasan dikirim untuk ditinjau."); reset(); router.refresh(); } catch (e) { toast.error((e as Error).message); } })}><div className="form-field mb-5"><label htmlFor="rating">Penilaian</label><select id="rating" {...register("rating")}><option value="5">5 — Sangat puas</option><option value="4">4 — Puas</option><option value="3">3 — Cukup</option><option value="2">2 — Kurang</option><option value="1">1 — Perlu ditingkatkan</option></select></div><div className="form-field"><label htmlFor="reviewMessage">Pengalaman Anda</label><textarea id="reviewMessage" required minLength={10} maxLength={5000} {...register("message")} /></div><div className="form-actions"><Button disabled={isSubmitting} type="submit">{isSubmitting && <Spinner />}Kirim Ulasan</Button></div></form></section>; }

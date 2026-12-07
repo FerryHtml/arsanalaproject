@@ -1,0 +1,16 @@
+export type Feature = { id: string; name: string };
+export type WeddingPackage = { id: string; name: string; description: string; price: string; image: string; guests: number; active: boolean; features: Feature[] };
+export type Vendor = { id: string; name: string; categoryId: string; contact: string; price: string; available: boolean; category: { id: string; name: string } };
+export type Task = { id: string; title: string; deadline: string | null; assignee: string; status: string; eventId: string; event?: { coupleName: string } };
+export type BudgetItem = { id: string; budgetId: string; category: string; estimated: string; actual: string };
+export type Budget = { id: string; total: string; eventId: string; event?: { coupleName: string }; items: BudgetItem[] };
+export type Timeline = { id: string; eventId: string; title: string; date: string; description: string };
+export type WeddingEvent = { id: string; coupleName: string; date: string; location: string; guests: number; concept: string; eventType: string; notes: string; tasks: Task[]; timelines: Timeline[]; budget: Budget | null };
+export type Payment = { id: string; bookingId: string; amount: string; proof: string; status: string; note: string; createdAt: string; verifiedAt: string | null };
+export type Booking = { id: string; code: string; packageId: string; status: string; total: string; deposit: string; createdAt: string; package: WeddingPackage; event: WeddingEvent; payments: Payment[]; user: { id: string; name: string; email: string; profile: { phone: string; address: string } | null }; items: { id: string; name: string; price: string; vendor: Vendor | null }[] };
+export type ConsultationMessage = { id: string; senderRole: "ADMIN" | "CUSTOMER"; content: string; createdAt: string };
+export type Consultation = { messages: ConsultationMessage[]; id: string; subject: string; message: string; reply: string; status: string; scheduledAt: string | null; createdAt: string; user?: { name: string } };
+export type Notification = { id: string; title: string; message: string; read: boolean; createdAt: string };
+export type Settings = { businessName: string; whatsapp: string; email: string; address: string; bankName: string; bankAccount: string; bankHolder: string };
+export type Options = { packages: WeddingPackage[]; vendors: Vendor[]; categories: { id: string; name: string }[]; events: { id: string; coupleName: string }[]; settings: Settings | null };
+export type DashboardData = { bookings: Booking[]; customerCount: number; revenue: number; pendingPayments: number; activeCount: number; totalCount: number; activities: { id: string; action: string; createdAt: string; user: { name: string } }[]; notifications: Notification[]; consultations: Consultation[]; monthly: { month: string; bookings: number; revenue: number }[]; statusCounts: { status: string; _count: { _all: number } }[]; upcoming: { id: string; status: string; event: WeddingEvent; package: WeddingPackage }[] };

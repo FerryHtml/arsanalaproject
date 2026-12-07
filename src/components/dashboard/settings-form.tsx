@@ -1,0 +1,22 @@
+"use client";
+import { useForm } from "react-hook-form";
+import { useRouter } from "next/navigation";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
+import { schemas } from "@/lib/validation";
+import { api } from "@/lib/client-api";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/shared";
+import { Settings } from "@/lib/types";
+export function SettingsForm({ initial, emailReady, cloudReady, localUploads }: { initial: Settings | null; emailReady: boolean; cloudReady: boolean; localUploads: boolean }) {
+  const router = useRouter(); const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<z.infer<typeof schemas.settings>>({ resolver: zodResolver(schemas.settings), defaultValues: initial || { businessName: "Arsanala Project", whatsapp: "", email: "", address: "", bankName: "", bankAccount: "", bankHolder: "" } });
+  return <><div className="dashboard-heading"><div><h2>Pengaturan Bisnis</h2><p>Informasi resmi yang tampil kepada pelanggan.</p></div></div><form className="panel profile-form" onSubmit={handleSubmit(async data => { try { await api("/api/data/settings", "PATCH", data); toast.success("Pengaturan berhasil disimpan."); router.refresh(); } catch (e) { toast.error((e as Error).message); } })}><div className="form-grid">{[["businessName", "Nama bisnis"], ["whatsapp", "WhatsApp (kode negara, tanpa +)"], ["email", "Email bisnis"], ["address", "Alamat bisnis"], ["bankName", "Nama bank"], ["bankAccount", "Nomor rekening"], ["bankHolder", "Nama pemilik rekening"]].map(([key, label]) => <div className={`form-field ${key === "address" || key === "bankHolder" ? "full" : ""}`} key={key}><label htmlFor={key}>{label}</label><input id={key} {...register(key as keyof Settings)} type={key === "email" ? "email" : "text"} placeholder={key === "whatsapp" ? "628123456789" : ""} />{errors[key as keyof Settings] && <span className="field-error">{errors[key as keyof Settings]?.message}</span>}</div>)}</div><p className="notice mt-5">Masukkan rekening milik bisnis yang telah dikonfirmasi. Pelanggan akan melihat informasi ini pada halaman pembayaran.</p><div className="form-actions"><Button type="submit" disabled={isSubmitting}>{isSubmitting && <Spinner />}Simpan Pengaturan</Button></div></form><section className="panel profile-form mt-5"><h3 style={{ fontSize: 14 }}>Integrasi Layanan</h3><dl className="detail-list">
+    <div><dt>Email reset kata sandi</dt><dd>{emailReady ? "SMTP dikonfigurasi" : "Isi SMTP_HOST dan SMTP_FROM di server"}</dd></div>
+    <div><dt>Penyimpanan foto dan bukti transfer</dt><dd>{cloudReady ? "Cloudinary dikonfigurasi" : localUploads ? "Penyimpanan lokal untuk pengembangan" : "Isi kredensial Cloudinary di server"}</dd></div>
+  </dl></section></>;
+}
+export function ProfileForm({ initial }: { initial: { name: string; email: string; profile: { phone: string; address: string } | null } }) {
+  const router = useRouter(); const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<z.infer<typeof schemas.profile>>({ resolver: zodResolver(schemas.profile), defaultValues: { name: initial.name, phone: initial.profile?.phone || "", address: initial.profile?.address || "" } });
+  return <><div className="dashboard-heading"><div><h2>Profil Saya</h2><p>Informasi Anda untuk memudahkan pendampingan tim.</p></div></div><form className="panel profile-form" onSubmit={handleSubmit(async data => { try { await api("/api/data/profile", "PATCH", data); toast.success("Profil diperbarui."); router.refresh(); } catch (e) { toast.error((e as Error).message); } })}><div className="form-grid"><div className="form-field"><label htmlFor="profileName">Nama lengkap</label><input id="profileName" {...register("name")} />{errors.name && <span className="field-error">{errors.name.message}</span>}</div><div className="form-field"><label htmlFor="profileEmail">Email akun</label><input id="profileEmail" value={initial.email} disabled /></div><div className="form-field full"><label htmlFor="profilePhone">Nomor WhatsApp</label><input id="profilePhone" type="tel" {...register("phone")} /></div><div className="form-field full"><label htmlFor="profileAddress">Alamat</label><textarea id="profileAddress" {...register("address")} /></div></div><div className="form-actions"><Button type="submit" disabled={isSubmitting}>{isSubmitting && <Spinner />}Simpan Profil</Button></div></form></>;
+}

@@ -1,0 +1,313 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+enum Role {
+  ADMIN
+  CUSTOMER
+}
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+enum PaymentStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+enum ConsultationStatus {
+  OPEN
+  REPLIED
+  CLOSED
+}
+model User {
+  id String @id @default(cuid())
+  name String
+  email String @unique
+  password String
+  role Role @default(CUSTOMER)
+  sessionVersion Int @default(0)
+  deletedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  profile CustomerProfile?
+  events WeddingEvent[]
+  bookings Booking[]
+  consultations Consultation[]
+  notifications Notification[]
+  activities ActivityLog[]
+  testimonials Testimonial[]
+  resetTokens PasswordResetToken[]
+  uploads Upload[]
+}
+model CustomerProfile {
+  id String @id @default(cuid())
+  userId String @unique
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  phone String @default("")
+  address String @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model WeddingEvent {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  coupleName String
+  date DateTime
+  location String
+  guests Int
+  concept String
+  eventType String @default("Akad & Resepsi")
+  notes String @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  booking Booking?
+  budget Budget?
+  tasks WeddingTask[]
+  timelines Timeline[]
+  @@index([userId, date])
+}
+model Package {
+  id String @id @default(cuid())
+  name String @unique
+  description String
+  price Decimal @db.Decimal(15, 0)
+  image String
+  guests Int
+  active Boolean @default(true)
+  deletedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  features PackageFeature[]
+  bookings Booking[]
+}
+model PackageFeature {
+  id String @id @default(cuid())
+  packageId String
+  package Package @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  name String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([packageId, name])
+}
+model Booking {
+  id String @id @default(cuid())
+  code String @unique
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  packageId String
+  package Package @relation(fields: [packageId], references: [id])
+  eventId String @unique
+  event WeddingEvent @relation(fields: [eventId], references: [id])
+  status BookingStatus @default(PENDING)
+  total Decimal @db.Decimal(15, 0)
+  deposit Decimal @db.Decimal(15, 0)
+  deletedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  items BookingItem[]
+  payments Payment[]
+  @@index([userId, status])
+  @@index([createdAt])
+}
+model BookingItem {
+  id String @id @default(cuid())
+  bookingId String
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  vendorId String?
+  vendor Vendor? @relation(fields: [vendorId], references: [id])
+  name String
+  price Decimal @db.Decimal(15, 0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model VendorCategory {
+  id String @id @default(cuid())
+  name String @unique
+  vendors Vendor[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model Vendor {
+  id String @id @default(cuid())
+  name String
+  categoryId String
+  category VendorCategory @relation(fields: [categoryId], references: [id])
+  contact String
+  price Decimal @db.Decimal(15, 0)
+  available Boolean @default(true)
+  deletedAt DateTime?
+  items BookingItem[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model Payment {
+  id String @id @default(cuid())
+  bookingId String
+  booking Booking @relation(fields: [bookingId], references: [id])
+  amount Decimal @db.Decimal(15, 0)
+  proof String
+  status PaymentStatus @default(PENDING)
+  note String @default("")
+  verifiedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([bookingId, status])
+}
+model Consultation {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  subject String
+  messages ConsultationMessage[]
+  message String
+  reply String @default("")
+  scheduledAt DateTime?
+  status ConsultationStatus @default(OPEN)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([userId])
+}
+model ConsultationMessage {
+  id String @id @default(cuid())
+  consultationId String
+  consultation Consultation @relation(fields: [consultationId], references: [id], onDelete: Cascade)
+  senderRole Role
+  content String
+  createdAt DateTime @default(now())
+  @@index([consultationId, createdAt])
+}
+model WeddingTask {
+  id String @id @default(cuid())
+  eventId String
+  event WeddingEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  title String
+  deadline DateTime?
+  assignee String @default("Pelanggan")
+  status TaskStatus @default(TODO)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model Budget {
+  id String @id @default(cuid())
+  eventId String @unique
+  event WeddingEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  total Decimal @db.Decimal(15, 0)
+  items BudgetItem[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model BudgetItem {
+  id String @id @default(cuid())
+  budgetId String
+  budget Budget @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+  category String
+  estimated Decimal @db.Decimal(15, 0)
+  actual Decimal @default(0) @db.Decimal(15, 0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model Timeline {
+  id String @id @default(cuid())
+  eventId String
+  event WeddingEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  title String
+  date DateTime
+  description String @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model Portfolio {
+  id String @id @default(cuid())
+  title String @unique
+  concept String
+  image String
+  location String
+  description String
+  published Boolean @default(false)
+  demo Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model Testimonial {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  message String
+  rating Int
+  published Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model Notification {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title String
+  message String
+  read Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([userId, read])
+}
+model ActivityLog {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  action String
+  entity String
+  entityId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model PasswordResetToken {
+  id String @id @default(cuid())
+  tokenHash String @unique
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model AppSetting {
+  id String @id @default("business")
+  businessName String @default("Arsanala Project")
+  whatsapp String @default("")
+  email String @default("")
+  address String @default("")
+  bankName String @default("")
+  bankAccount String @default("")
+  bankHolder String @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model Upload {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  storageKey String @unique
+  mime String
+  provider String
+  purpose String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model RateLimit {
+  key String @id
+  count Int @default(1)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

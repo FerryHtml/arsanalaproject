@@ -1,0 +1,47 @@
+.guide {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(28px, 5vw, 76px);
+  align-items: start;
+}
+.guide h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 3vw, 42px);
+  line-height: 1.15;
+  font-weight: 500;
+}
+.promo {
+  background: var(--green);
+  border-top: 4px solid var(--champagne);
+  border-radius: 4px 4px 22px 4px;
+  padding: clamp(24px, 3.3vw, 48px);
+  color: #fffaf0;
+}
+.promo h2 em { color: #edd4a6; }
+.services {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 26px 0;
+  gap: 20px;
+}
+.services div { border-top: 1px solid #ffffff42; padding-top: 12px; }
+.services dt { font-weight: 600; }
+.services dd { margin: 4px 0 0; color: #e1e9e5; font-size: 13px; }
+.contacts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.contacts a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font-size: 13px; }
+.contacts a:hover { text-decoration: underline; }
+.whatsapp { background: #f6e7cc; color: var(--green); padding: 8px 14px; border-radius: 6px; font-weight: 600; }
+.rundown { padding-block: 6px; color: var(--green); }
+.rundown > p { margin: 12px 0 22px; color: #625e55; }
+.rundown details { border-top: 1px solid #d8cebe; }
+.rundown details:last-child { border-bottom: 1px solid #d8cebe; }
+.rundown summary { display: flex; align-items: center; justify-content: space-between; padding: 14px 2px; gap: 12px; cursor: pointer; list-style: none; }
+.rundown summary::-webkit-details-marker { display: none; }
+.rundown summary small { display: block; color: #73572e; font-variant-numeric: tabular-nums; }
+.rundown summary strong { display: block; font-family: var(--font-serif); font-size: 21px; font-weight: 500; }
+.rundown details[open] summary svg { transform: rotate(180deg); }
+.rundown ol { margin: 0; padding: 0 0 16px; list-style: none; }
+.rundown li { display: grid; grid-template-columns: 4em 1fr; padding: 6px 0; font-size: 13px; color: var(--ink); }
+.rundown time { color: var(--green); font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 800px) { .guide { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .services { grid-template-columns: 1fr; gap: 12px; } }

@@ -1,0 +1,1 @@
+export default function Loading() { return <div className="loading-page"><img src="/logo.svg" alt="Arsanala" width={75} /><div className="loading-line" /><p>Menyiapkan momen istimewa Anda...</p></div>; }
