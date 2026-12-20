@@ -1,31 +1,129 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ArrowUpRight, CalendarHeart, Check, ClipboardList, HeartHandshake, Sparkles, Star } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarHeart, ClipboardList, HeartHandshake, Star } from "lucide-react";
+import { PackageCard } from "@/components/marketing/package-card";
+import { PhotoGallery } from "@/components/marketing/photo-gallery";
+import { Button } from "@/components/ui/button";
 import { db } from "@/lib/db";
-import { jsonSafe } from "@/lib/queries";
-import { PackageCard, type PackageCardData } from "@/components/marketing/package-card";
-import { EventGuide } from "@/components/marketing/event-guide";
-import { ScrollExperience } from "@/components/marketing/scroll-experience";
 import styles from "./home.module.css";
 
+const steps = [
+  { Icon: HeartHandshake, title: "Konsultasi", description: "Ceritakan konsep, kebutuhan, dan anggaran Anda." },
+  { Icon: ClipboardList, title: "Persiapan", description: "Kami bantu susun rundown dan koordinasi dengan vendor." },
+  { Icon: CalendarHeart, title: "Hari pernikahan", description: "Tim kami mendampingi Anda dari persiapan hingga acara selesai." },
+];
+
 export default async function HomePage() {
-  const [packages, portfolio, testimonials] = await Promise.all([
-    db.package.findMany({ where: { active: true, deletedAt: null }, include: { features: true }, orderBy: { price: "asc" } }),
-    db.portfolio.findMany({ where: { published: true, demo: false }, take: 8, orderBy: { createdAt: "asc" } }),
+  const [packages, photos, testimonials] = await Promise.all([
+    db.package.findMany({ where: { active: true, deletedAt: null }, include: { features: true }, orderBy: { price: "asc" }, take: 2 }),
+    db.portfolio.findMany({
+      where: { published: true, demo: false },
+      orderBy: { createdAt: "asc" },
+      take: 3,
+      select: { id: true, title: true, image: true, description: true, location: true, demo: true },
+    }),
     db.testimonial.findMany({ where: { published: true, user: { deletedAt: null } }, include: { user: { select: { name: true } } }, take: 3 }),
   ]);
-  return <ScrollExperience className={styles.home}>
-    <section className={styles.hero}>
-      <div className={styles.heroVisual}><img data-parallax="hero" src="/images/dokumentasi-1.jpg" alt="Tim Arsanala bersama pengantin di hari pernikahan" fetchPriority="high" /></div>
-      <div className={styles.heroCopy}><span className={styles.kicker}>WEDDING ORGANIZER · INDONESIA</span><h1>ARSANALA</h1><p><em>Merayakan</em> SETIAP CERITA, <em>menjaga</em> SETIAP MOMEN.</p><div className={styles.heroFoot}><a href="#perjalanan" aria-label="Gulir ke bawah"><ArrowDown size={18} /></a></div></div>
-    </section>
-    <section id="perjalanan" className={styles.intro}><span className={styles.eyebrow}>A LITTLE NOTE FROM US</span><h2>Hari yang istimewa,<br /><em>layak dikenang</em><br />selamanya.</h2><div><p>Setiap perayaan punya cerita. Bersama Arsanala, setiap detail dipersiapkan dengan perhatian agar Anda bisa hadir untuk setiap momen berharga.</p><Link href="/services" className={styles.textLink}>Kenali layanan kami <ArrowUpRight size={17} /></Link></div></section>
-    <section className={styles.interlude}><img data-parallax="interlude" src="/images/dokumentasi-4.jpg" alt="Momen kebersamaan tim dan keluarga di pernikahan" loading="lazy" /><div><span>FOR THE MOMENTS THAT MATTER</span><p>cerita <em>Anda,</em><br />hari <em>yang indah.</em></p></div></section>
-    <section className={styles.steps}><div className={styles.stepsTop}><div><span className={styles.eyebrow}>BERSAMA DI SETIAP LANGKAH</span><h2>Lebih tenang menuju<br /><em>hari yang dinanti.</em></h2></div><p>Mulai dengan cerita Anda. Kami bantu menyusun langkah selanjutnya.</p></div><div className={styles.stepGrid}>{[[HeartHandshake,"01","Bercerita bersama","Ceritakan rencana dan hal-hal yang penting bagi Anda."],[ClipboardList,"02","Siapkan detailnya","Susun konsep, rundown, dan koordinasi bersama tim."],[CalendarHeart,"03","Nikmati harinya","Biarkan kami mendampingi jalannya hari istimewa Anda."]].map(([Icon, number, title, description]) => { const I = Icon as typeof HeartHandshake; return <div className={styles.step} key={String(number)}><div><I size={25} strokeWidth={1.3} /><span>{String(number)}</span></div><h3>{String(title)}</h3><p>{String(description)}</p></div>; })}</div></section>
-    <section className={styles.packages} id="paket"><div className={styles.sectionHeading}><div><span className={styles.eyebrow}>ONE DAY SERVICE</span><h2>Pendampingan yang<br /><em>tepat untuk Anda.</em></h2></div><div><p>Pilih paket yang sesuai dengan kebutuhan hari bahagia Anda.</p><Link href="/packages" className={styles.textLink}>Lihat semua paket <ArrowUpRight size={17} /></Link></div></div><div className={styles.packageGrid}>{jsonSafe(packages).map(p => <PackageCard key={p.id} pkg={p as unknown as PackageCardData} featured={p.name === "Paket King"} />)}</div></section>
-    <section className={styles.story} id="tentang"><div className={styles.storyImage}><img data-parallax="story" src="/images/dokumentasi-5.jpg" alt="Tim Arsanala bersiap mendampingi pernikahan" loading="lazy" /><span>THE PEOPLE BEHIND YOUR DAY</span></div><div className={styles.storyCopy}><span className={styles.eyebrow}>SENANG BERKENALAN DENGAN ANDA</span><h2>Bukan sekadar acara,<br /><em>ini cerita Anda.</em></h2><p>Ada banyak detail kecil di balik sebuah hari yang besar. Kami mendengarkan, berkoordinasi, dan bekerja bersama Anda agar semua terasa lebih ringan.</p><div className={styles.values}><span><Check size={15} /> Konsultasi yang personal</span><span><Check size={15} /> Koordinasi tim dan vendor</span><span><Check size={15} /> Pendampingan di hari H</span></div><Link href="/dashboard/consultation" className={styles.textLink}>Mari mulai bercerita <ArrowUpRight size={17} /></Link></div></section>
-    {portfolio.length > 0 && <section className={styles.gallery} data-horizontal><div className={styles.sectionHeading}><div><span className={styles.eyebrow}>MOMENTS WITH ARSANALA</span><h2>Cerita yang telah<br /><em>kita rayakan.</em></h2></div><div><span className={styles.scrollHint}>GULIR UNTUK MENJELAJAHI &nbsp; →</span><Link href="/portfolio" className={styles.textLink}>Lihat semua dokumentasi <ArrowUpRight size={17} /></Link></div></div><div className={styles.galleryViewport} data-horizontal-viewport tabIndex={0} aria-label="Geser untuk melihat dokumentasi"><div className={styles.galleryGrid} data-horizontal-track>{portfolio.map((p, i) => <Link href="/portfolio" key={p.id} className={styles.galleryItem}><img src={p.image} alt={p.title} loading="lazy" /><span>0{i + 1} <ArrowUpRight size={19} /></span></Link>)}</div></div><p className={styles.galleryCaption}>Momen nyata, orang-orang tercinta, dan cerita yang akan selalu dikenang.</p></section>}
-    {testimonials.length > 0 && <section className={styles.testimonials}><span className={styles.eyebrow}>KATA MEREKA</span><h2>Cerita dari mereka<br /><em>yang pernah bersama kami.</em></h2><div>{testimonials.map(t => <blockquote key={t.id}><div>{Array.from({ length: t.rating }, (_, i) => <Star key={i} size={14} fill="currentColor" />)}</div><p>“{t.message}”</p><strong>{t.user.name}</strong></blockquote>)}</div></section>}
-    <EventGuide />
-    <section className={styles.cta}><Sparkles size={24} strokeWidth={1.2} /><span className={styles.eyebrow}>YOUR STORY STARTS HERE</span><h2>Mari wujudkan hari<br /><em>yang berarti untuk Anda.</em></h2><p>Ceritakan rencana Anda, kami siap mendengarkan.</p><Link href="/dashboard/consultation" className={styles.ctaButton}>Mulai konsultasi <ArrowRight size={17} /></Link></section>
-  </ScrollExperience>;
+
+  return (
+    <div className={styles.home}>
+      <section className={`container ${styles.hero}`} aria-labelledby="home-title">
+        <div className={styles.heroCopy}>
+          <p className={styles.eyebrow}>Wedding organizer &amp; planner</p>
+          <h1 id="home-title">
+            Nikmati hari <em>pernikahan Anda.</em>
+          </h1>
+          <p className={styles.heroDescription}>
+            Dari menyusun rencana hingga hari H, tim Arsanala membantu Anda menikmati momen bersama orang terdekat.
+          </p>
+          <div className={styles.heroActions}>
+            <Button asChild><Link href="/dashboard/consultation">Mulai konsultasi <ArrowUpRight size={17} aria-hidden="true" /></Link></Button>
+            <Button asChild variant="outline"><Link href="/packages">Lihat paket</Link></Button>
+          </div>
+        </div>
+        <div className={styles.heroPhoto}>
+          <Image
+            src="/images/hero-stage.png"
+            alt="Pelaminan dengan rangkaian bunga putih dan tirai bernuansa hangat"
+            fill
+            sizes="(max-width: 760px) 175vw, 1600px"
+            loading="eager"
+            fetchPriority="high"
+          />
+        </div>
+      </section>
+
+      <section id="perjalanan" className={`container ${styles.steps}`} aria-labelledby="steps-title">
+        <div id="layanan" className={styles.sectionHeading}>
+          <h2 id="steps-title">Dari rencana hingga hari H</h2>
+          <Link className="marketing-text-link" href="/services">Lihat layanan <ArrowRight size={17} aria-hidden="true" /></Link>
+        </div>
+        <ol className={styles.stepGrid}>
+          {steps.map(({ Icon, title, description }) => (
+            <li className={styles.step} key={title}>
+              <span className={styles.stepIcon}><Icon size={22} strokeWidth={1.6} aria-hidden="true" /></span>
+              <div><h3>{title}</h3><p>{description}</p></div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {packages.length > 0 && (
+        <section id="paket" className={styles.packages} aria-labelledby="packages-title">
+          <div className="container">
+            <div className={styles.sectionHeading}>
+              <div><h2 id="packages-title">Paket pernikahan</h2><p>Pilih pendampingan hari H yang sesuai dengan kebutuhan Anda.</p></div>
+              <Link className="marketing-text-link" href="/packages">Lihat semua paket <ArrowRight size={17} aria-hidden="true" /></Link>
+            </div>
+            <div className="package-grid">
+              {packages.map(p => <PackageCard key={p.id} pkg={{ ...p, price: p.price.toString() }} />)}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {photos.length > 0 && (
+        <section className={`container ${styles.gallery}`} aria-labelledby="gallery-title">
+          <div className={styles.sectionHeading}>
+            <h2 id="gallery-title">Dokumentasi pernikahan</h2>
+            <Link className="marketing-text-link" href="/portfolio">Lihat galeri <ArrowRight size={17} aria-hidden="true" /></Link>
+          </div>
+          <PhotoGallery photos={photos} />
+        </section>
+      )}
+
+      <section id="tentang" className={`container ${styles.about}`} aria-labelledby="about-title">
+        <div className={styles.aboutPhoto}>
+          <Image src="/images/dokumentasi-5.jpg" alt="Tim Arsanala di lokasi pernikahan" fill sizes="(max-width: 760px) 92vw, 50vw" />
+        </div>
+        <div className={styles.aboutCopy}>
+          <h2 id="about-title">Kenali tim Arsanala</h2>
+          <p>Kami membantu menyusun konsep, berkoordinasi dengan keluarga dan vendor, serta memastikan setiap prosesi berjalan sesuai rencana.</p>
+          <Link className="marketing-text-link" href="/services#contoh-rundown">Lihat contoh rundown <ArrowRight size={17} aria-hidden="true" /></Link>
+        </div>
+      </section>
+
+      {testimonials.length > 0 && (
+        <section className={`container ${styles.testimonials}`} aria-labelledby="testimonials-title">
+          <h2 id="testimonials-title">Ulasan pasangan</h2>
+          <div className={styles.testimonialGrid}>
+            {testimonials.map(t => (
+              <figure key={t.id}>
+                <div className={styles.stars} role="img" aria-label={`${t.rating} dari 5 bintang`}>
+                  {Array.from({ length: t.rating }, (_, i) => <Star key={i} size={15} fill="currentColor" aria-hidden="true" />)}
+                </div>
+                <blockquote>{t.message}</blockquote>
+                <figcaption>{t.user.name}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className={`container ${styles.cta}`} aria-labelledby="cta-title">
+        <div><h2 id="cta-title">Siap merencanakan pernikahan?</h2><p>Ceritakan kebutuhan Anda kepada tim Arsanala.</p></div>
+        <Button asChild><Link href="/dashboard/consultation">Mulai konsultasi <ArrowUpRight size={17} aria-hidden="true" /></Link></Button>
+      </section>
+    </div>
+  );
 }

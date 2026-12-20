@@ -11,9 +11,8 @@
   font-weight: 500;
 }
 .promo {
-  background: var(--green);
-  border-top: 4px solid var(--champagne);
-  border-radius: 4px 4px 22px 4px;
+  background: var(--market-green);
+  border-radius: var(--market-radius);
   padding: clamp(24px, 3.3vw, 48px);
   color: #fffaf0;
 }
@@ -30,8 +29,8 @@
 .contacts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
 .contacts a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font-size: 13px; }
 .contacts a:hover { text-decoration: underline; }
-.whatsapp { background: #f6e7cc; color: var(--green); padding: 8px 14px; border-radius: 6px; font-weight: 600; }
-.rundown { padding-block: 6px; color: var(--green); }
+.whatsapp { background: #f0eae0; color: var(--market-green); padding: 8px 14px; border-radius: 8px; font-weight: 600; }
+.rundown { padding-block: 6px; color: var(--market-green); }
 .rundown > p { margin: 12px 0 22px; color: #625e55; }
 .rundown details { border-top: 1px solid #d8cebe; }
 .rundown details:last-child { border-bottom: 1px solid #d8cebe; }

@@ -1,5 +1,39 @@
 import Link from "next/link";
-import { CalendarHeart, Flower2, Utensils, Camera, Users, ClipboardCheck } from "lucide-react";
+import { ArrowUpRight, CalendarHeart, Camera, ClipboardCheck, Flower2, Users, Utensils } from "lucide-react";
+import { EventGuide } from "@/components/marketing/event-guide";
 import { Button } from "@/components/ui/button";
-export const metadata = { title: "Layanan Kami" };
-export default function ServicesPage() { const items = [[CalendarHeart, "Full Wedding Planning", "Pendampingan dari pemilihan konsep, perencanaan anggaran, hingga hari pelaksanaan."], [Flower2, "Konsep & Dekorasi", "Rancangan suasana dan detail dekorasi yang selaras dengan kisah serta gaya Anda."], [Users, "Koordinasi Vendor", "Penyelarasan kebutuhan dan jadwal seluruh vendor dalam satu perencanaan."], [Camera, "Dokumentasi", "Perencanaan dokumentasi foto dan video untuk merekam setiap momen bermakna."], [Utensils, "Catering & Hospitality", "Koordinasi hidangan, kebutuhan tamu, dan kenyamanan selama perayaan."], [ClipboardCheck, "Wedding Day Coordination", "Penyusunan rundown, technical meeting, dan koordinasi tim pada hari H."]]; return <><div className="page-hero"><span className="eyebrow">EVERY DETAIL, WITH LOVE</span><h1>Layanan Arsanala</h1><p>Satu tim yang peduli. Setiap detail yang berarti.</p></div><section className="container section service-grid">{items.map(([Icon, title, text]) => { const I = Icon as typeof Flower2; return <article className="service-card" key={String(title)}><I size={35} strokeWidth={1.2} /><h2>{String(title)}</h2><p>{String(text)}</p></article>; })}</section><div className="container center-action"><Button asChild><Link href="/dashboard/consultation">Diskusikan Kebutuhan Anda</Link></Button></div></>; }
+
+export const metadata = { title: "Layanan" };
+
+const services = [
+  { Icon: CalendarHeart, title: "Perencanaan pernikahan", description: "Pendampingan dari pemilihan konsep dan anggaran hingga hari pelaksanaan." },
+  { Icon: Flower2, title: "Konsep & dekorasi", description: "Rancangan suasana dan detail dekorasi sesuai dengan gaya Anda." },
+  { Icon: Users, title: "Koordinasi vendor", description: "Penyelarasan kebutuhan dan jadwal vendor dalam satu perencanaan." },
+  { Icon: Camera, title: "Dokumentasi", description: "Perencanaan foto dan video untuk mengabadikan momen pernikahan Anda." },
+  { Icon: Utensils, title: "Katering & tamu", description: "Koordinasi hidangan, kebutuhan tamu, dan kenyamanan selama acara." },
+  { Icon: ClipboardCheck, title: "Koordinasi hari H", description: "Penyusunan rundown, technical meeting, dan koordinasi tim pada hari pernikahan." },
+];
+
+export default function ServicesPage() {
+  return (
+    <>
+      <header className="page-hero">
+        <h1>Layanan Arsanala</h1>
+        <p>Pendampingan untuk merencanakan dan menjalankan acara Anda.</p>
+      </header>
+      <section className="container section service-grid" aria-label="Daftar layanan">
+        {services.map(({ Icon, title, description }) => (
+          <article className="service-card" key={title}>
+            <Icon size={22} strokeWidth={1.6} aria-hidden="true" />
+            <h2>{title}</h2>
+            <p>{description}</p>
+          </article>
+        ))}
+      </section>
+      <EventGuide />
+      <div className="container center-action">
+        <Button asChild><Link href="/dashboard/consultation">Diskusikan kebutuhan Anda <ArrowUpRight size={17} aria-hidden="true" /></Link></Button>
+      </div>
+    </>
+  );
+}

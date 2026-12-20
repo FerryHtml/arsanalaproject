@@ -32,7 +32,7 @@ const schedule = [
 
 export function EventGuide() {
   return (
-    <section id="layanan" className={`container section ${styles.guide}`} aria-label="Layanan dan contoh rundown Arsanala">
+    <section className={`container section ${styles.guide}`} aria-label="Jenis layanan dan contoh rundown Arsanala">
       <div className={styles.promo}>
         <h2>Perencanaan event<br /><em>dan pernikahan</em></h2>
         <dl className={styles.services}>
@@ -49,7 +49,7 @@ export function EventGuide() {
           </a>
         </div>
       </div>
-      <div className={styles.rundown}>
+      <div id="contoh-rundown" className={styles.rundown}>
         <h2>Contoh rundown pernikahan</h2>
         <p>Akad dan resepsi adat Minang dalam satu hari. Seluruh waktu dalam WIB.</p>
         {schedule.map(({ title, hours, events }, index) => (
