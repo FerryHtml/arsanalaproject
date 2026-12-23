@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarCheck, Check, ShieldCheck } from "lucide-react";
@@ -15,7 +16,9 @@ export default async function PackageDetail({ params }: { params: Promise<{ id: 
       <Link href="/packages" className="marketing-text-link package-back"><ArrowLeft size={17} aria-hidden="true" /> Semua paket</Link>
       <div className="package-detail">
         <div>
-          <img className="detail-photo" src={pkg.image} alt={`Dokumentasi ${pkg.name}`} />
+          <ViewTransition name={`package-${pkg.id}`} default="none" share="package-zoom">
+            <img className="detail-photo" src={pkg.image} alt={`Dokumentasi ${pkg.name}`} />
+          </ViewTransition>
           <div className="detail-promises">
             <span><CalendarCheck aria-hidden="true" />Perencanaan acara</span>
             <span><ShieldCheck aria-hidden="true" />Pendampingan hari H</span>

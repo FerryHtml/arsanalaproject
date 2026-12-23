@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,11 @@ export type PackageCardData = {
 export function PackageCard({ pkg }: { pkg: PackageCardData }) {
   return (
     <article className="package-card">
-      <div className="package-photo"><img src={pkg.image} alt="" loading="lazy" /></div>
+      <div className="package-photo">
+        <ViewTransition name={`package-${pkg.id}`} default="none" share="package-zoom">
+          <img src={pkg.image} alt="" loading="lazy" />
+        </ViewTransition>
+      </div>
       <div className="package-body">
         <div className="package-title">
           <h3>{pkg.name}</h3>

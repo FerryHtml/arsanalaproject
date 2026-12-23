@@ -6,10 +6,10 @@ type Contact = { whatsapp: string; email: string; address: string } | null;
 
 export function Footer({ contact }: { contact: Contact }) {
   return (
-    <footer className="site-footer">
+    <footer id="kontak" className="site-footer">
       <div className="container footer-grid">
         <div>
-          <Logo light />
+          <Logo />
           <p>Wedding organizer dan planner untuk persiapan hingga hari pernikahan Anda.</p>
         </div>
         <nav aria-label="Navigasi footer">

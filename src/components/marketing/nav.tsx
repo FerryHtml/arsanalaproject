@@ -3,15 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Bell, Menu, X } from "lucide-react";
+import { Bell, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/ui/shared";
 
 const links = [
   ["Beranda", "/"],
   ["Layanan", "/services"],
+  ["Galeri", "/portfolio"],
   ["Paket", "/packages"],
-  ["Dokumentasi", "/portfolio"],
+  ["Konsultasi", "/dashboard/consultation"],
 ];
 
 export function Navbar({ user }: { user?: { role: string } }) {
@@ -20,6 +21,7 @@ export function Navbar({ user }: { user?: { role: string } }) {
   const pathname = usePathname();
   const open = openOnPath === pathname;
   const admin = user?.role === "ADMIN";
+  const reservationHref = admin ? "/admin/bookings" : "/dashboard/wedding-planner";
   const accountHref = user ? admin ? "/admin" : "/dashboard" : "/login";
 
   useEffect(() => {
@@ -55,21 +57,21 @@ export function Navbar({ user }: { user?: { role: string } }) {
         <nav id="main-navigation" className={`market-nav${open ? " is-open" : ""}`} aria-label="Navigasi utama">
           {links.map(([label, href]) => {
             const active = pathname === href || pathname.startsWith(href + "/");
-            return <Link href={href} key={href} aria-current={active ? "page" : undefined} onClick={() => setOpenOnPath(null)}>{label}</Link>;
+            return <Link href={admin && href === "/dashboard/consultation" ? "/admin/consultations" : href} key={href} aria-current={active ? "page" : undefined} onClick={() => setOpenOnPath(null)}>{label}</Link>;
           })}
-          <Button asChild className="market-mobile-consult">
-            <Link href="/dashboard/consultation" onClick={() => setOpenOnPath(null)}>
-              Konsultasi <ArrowUpRight size={16} aria-hidden="true" />
+          <Button asChild className="market-mobile-reserve">
+            <Link href={reservationHref} onClick={() => setOpenOnPath(null)}>
+              Reservasi
             </Link>
           </Button>
         </nav>
         <div className="market-actions">
-          {user && <Link href={admin ? "/admin/payments" : "/dashboard/notifications"} className="market-notifications" aria-label="Notifikasi"><Bell size={19} /></Link>}
+          {user && <Link href={admin ? "/admin/payments" : "/dashboard/notifications"} className="notification-button" aria-label="Notifikasi"><Bell size={20} aria-hidden="true" /></Link>}
           <Link href={accountHref} className="market-account" onClick={() => setOpenOnPath(null)}>
             {user ? "Dashboard" : "Masuk"}
           </Link>
-          <Button asChild className="market-desktop-consult">
-            <Link href="/dashboard/consultation">Konsultasi <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          <Button asChild className="market-desktop-reserve">
+            <Link href={reservationHref}>Reservasi</Link>
           </Button>
         </div>
       </div>
