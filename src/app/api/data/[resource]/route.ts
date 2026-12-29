@@ -7,6 +7,7 @@ import { apiError, checkOrigin, HttpError, requireUser, throttle } from "@/lib/s
 import { bookingSchema, schemas, positiveAmount, text, longText, dateInput } from "@/lib/validation";
 import { defaultTasks } from "@/lib/utils";
 import { dashboardData, resourceData } from "@/lib/queries";
+import { revalidatePublicResource } from "@/lib/public-cache";
 type Context = { params: Promise<{ resource: string }> };
 const adminOnly = new Set(["customers", "settings", "reports"]);
 const getId = (req: Request) => z.string().min(1).parse(new URL(req.url).searchParams.get("id"));
@@ -138,6 +139,7 @@ export async function POST(req: Request, ctx: Context) {
       else if (resource === "portfolio") result = await db.portfolio.create({ data: schemas.portfolio.parse(body) });
       else throw new HttpError(400, "Operasi tidak tersedia.");
     }
+    revalidatePublicResource(resource);
     return NextResponse.json(result, { status: 201 });
   } catch (e) { return apiError(e); }
 }
@@ -227,6 +229,7 @@ export async function PATCH(req: Request, ctx: Context) {
       } else if (resource === "settings") { const data = schemas.settings.parse(body); result = await db.appSetting.upsert({ where: { id: "business" }, create: { id: "business", ...data }, update: data }); }
       else throw new HttpError(400, "Operasi tidak tersedia.");
     }
+    revalidatePublicResource(resource);
     return NextResponse.json(result);
   } catch (e) { return apiError(e); }
 }
@@ -252,6 +255,7 @@ export async function DELETE(req: Request, ctx: Context) {
       else if (resource === "testimonials") await db.testimonial.delete({ where: { id } });
       else throw new HttpError(400, "Data ini tidak dapat dihapus.");
     }
+    revalidatePublicResource(resource);
     return NextResponse.json({ message: "Data berhasil dihapus." });
   } catch (e) { return apiError(e); }
 }

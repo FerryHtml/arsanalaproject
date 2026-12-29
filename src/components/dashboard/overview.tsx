@@ -7,7 +7,7 @@ import { DashboardData, Booking } from "@/lib/types";
 import { money, dateLabel, paymentSummary, statusLabels } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge, Empty } from "@/components/ui/shared";
-import { TrendChart } from "./charts";
+import { TrendChart } from "./lazy-charts";
 import { ChecklistRows } from "./tasks";
 function Stat({ icon: Icon, label, value, note, currency = false }: { icon: typeof CalendarDays; label: string; value: string | number; note: string; currency?: boolean }) { return <article className={`stat-card ${currency ? "money-stat" : ""}`}><span className="stat-icon"><Icon size={22} strokeWidth={1.3} /></span><div><span>{label}</span><strong>{value}</strong><p>{note}</p></div></article>; }
 export function AdminOverview({ data }: { data: DashboardData }) {

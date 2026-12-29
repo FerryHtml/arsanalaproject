@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { auth } from "@/auth";
+import { getSession } from "@/lib/session";
 import { db } from "@/lib/db";
 import { jsonSafe, resourceData } from "@/lib/queries";
 import { Booking, Budget, Consultation, Notification, Options, Settings } from "@/lib/types";
@@ -18,7 +18,7 @@ import { Notifications } from "@/components/dashboard/notifications";
 import { ChecklistRows } from "@/components/dashboard/tasks";
 import { ReviewForm } from "@/components/dashboard/review";
 export default async function CustomerSection({ params }: { params: Promise<{ section: string }> }) {
-  const { section } = await params; const session = await auth(); if (!session?.user) redirect("/login"); const userId = session.user.id;
+  const { section } = await params; const session = await getSession(); if (!session?.user) redirect("/login"); const userId = session.user.id;
   if (section === "wedding-planner") { const [packages, vendors, settings] = await Promise.all([db.package.findMany({ where: { active: true, deletedAt: null }, include: { features: true }, orderBy: { price: "asc" } }), db.vendor.findMany({ where: { available: true, deletedAt: null }, include: { category: true } }), db.appSetting.findUnique({ where: { id: "business" } })]); return <Suspense><Planner options={jsonSafe({ packages, vendors, settings, categories: [], events: [] }) as unknown as Options} /></Suspense>; }
   if (section === "bookings") return <CustomerBookings bookings={jsonSafe(await resourceData("bookings", userId, false)) as unknown as Booking[]} />;
   if (section === "budget") return <BudgetPlanner budgets={jsonSafe(await resourceData("budget", userId, false)) as unknown as Budget[]} />;

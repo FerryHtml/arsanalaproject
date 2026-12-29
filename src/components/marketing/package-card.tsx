@@ -19,7 +19,7 @@ export function PackageCard({ pkg }: { pkg: PackageCardData }) {
     <article className="package-card">
       <div className="package-photo">
         <ViewTransition name={`package-${pkg.id}`} default="none" share="package-zoom">
-          <img src={pkg.image} alt="" loading="lazy" />
+          <img src={pkg.image} alt="" loading="lazy" decoding="async" />
         </ViewTransition>
       </div>
       <div className="package-body">

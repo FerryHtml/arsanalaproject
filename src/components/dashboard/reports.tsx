@@ -8,7 +8,7 @@ import { money, dateLabel, statusLabels } from "@/lib/utils";
 import { Booking } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Badge, Empty, Spinner } from "@/components/ui/shared";
-import { TrendChart } from "./charts";
+import { TrendChart } from "./lazy-charts";
 type ReportBooking = Pick<Booking, "id" | "code" | "createdAt" | "status" | "total" | "package" | "event" | "user" | "payments">;
 export function Reports() {
   const [rows, setRows] = useState<ReportBooking[]>([]); const [from, setFrom] = useState(""); const [to, setTo] = useState(""); const [loading, setLoading] = useState(true); const [exporting, setExporting] = useState(false);
