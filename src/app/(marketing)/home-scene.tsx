@@ -33,20 +33,45 @@ export function HeroBackdrop({ children }: { children: ReactNode }) {
     const backdrop = layer.current!;
     const hero = backdrop.parentElement!;
     const finePointer = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    let rect: DOMRect | null = null;
+    let rafId = 0;
+    let nextX = 0;
+    let nextY = 0;
+
+    function measure() {
+      rect = hero.getBoundingClientRect();
+    }
+    function apply() {
+      rafId = 0;
+      backdrop.style.translate = `${nextX * 1.8}% ${nextY * 1.8}%`;
+    }
     function move(event: PointerEvent) {
       if (!finePointer.matches || event.pointerType !== "mouse") return;
-      const { left, top, width, height } = hero.getBoundingClientRect();
-      const x = .5 - (event.clientX - left) / width;
-      const y = .5 - (event.clientY - top) / height;
-      backdrop.style.translate = `${x * 1.8}% ${y * 1.8}%`;
+      if (!rect) measure();
+      const { left, top, width, height } = rect!;
+      nextX = .5 - (event.clientX - left) / width;
+      nextY = .5 - (event.clientY - top) / height;
+      if (!rafId) rafId = window.requestAnimationFrame(apply);
     }
-    function reset() { backdrop.style.removeProperty("translate"); }
-    hero.addEventListener("pointermove", move);
-    hero.addEventListener("pointerleave", reset);
+    function reset() {
+      rect = null;
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      backdrop.style.removeProperty("translate");
+    }
+    hero.addEventListener("pointerenter", measure, { passive: true });
+    hero.addEventListener("pointermove", move, { passive: true });
+    hero.addEventListener("pointerleave", reset, { passive: true });
+    window.addEventListener("resize", reset, { passive: true });
     finePointer.addEventListener("change", reset);
     return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      hero.removeEventListener("pointerenter", measure);
       hero.removeEventListener("pointermove", move);
       hero.removeEventListener("pointerleave", reset);
+      window.removeEventListener("resize", reset);
       finePointer.removeEventListener("change", reset);
     };
   }, []);

@@ -1,10 +1,10 @@
-import { db } from "@/lib/db";
+import { getPublicPackages } from "@/lib/public-cache";
 import { Catalog } from "@/components/marketing/catalog";
 
 export const metadata = { title: "Paket Pernikahan" };
 
 export default async function PackagesPage() {
-  const packages = await db.package.findMany({ where: { active: true, deletedAt: null }, include: { features: true }, orderBy: { price: "asc" } });
+  const packages = await getPublicPackages();
 
   return (
     <>
@@ -13,10 +13,7 @@ export default async function PackagesPage() {
         <p>Bandingkan layanan dan harga pendampingan untuk hari pernikahan Anda.</p>
       </header>
       <section className="container section" aria-label="Katalog paket pernikahan">
-        <Catalog packages={packages.map(({ id, name, price, description, image, guests, features }) => ({
-          id, name, price: price.toString(), description, image, guests,
-          features: features.map(({ name }) => ({ name })),
-        }))} />
+        <Catalog packages={packages} />
       </section>
     </>
   );

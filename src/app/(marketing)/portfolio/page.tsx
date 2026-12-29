@@ -1,8 +1,8 @@
-import { db } from "@/lib/db";
+import { getPublicPortfolio } from "@/lib/public-cache";
 import { PhotoGallery } from "@/components/marketing/photo-gallery";
 export const metadata = { title: "Dokumentasi Arsanala" };
 export default async function PortfolioPage() {
-  const items = await db.portfolio.findMany({ where: { published: true }, orderBy: { createdAt: "desc" }, select: { id: true, title: true, image: true, description: true, location: true, demo: true } });
+  const items = await getPublicPortfolio();
   return (
     <>
       <header className="page-hero">

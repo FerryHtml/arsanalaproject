@@ -11,7 +11,7 @@ import { api } from "@/lib/client-api";
 import { Button } from "@/components/ui/button";
 import { Empty } from "@/components/ui/shared";
 import { EditDialog, Field } from "./editor";
-import { DonutChart } from "./charts";
+import { DonutChart } from "./lazy-charts";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 export function BudgetPlanner({ budgets }: { budgets: Budget[] }) {
   const router = useRouter(); const [selected, setSelected] = useState(budgets[0]?.id || ""); const [edit, setEdit] = useState<BudgetItem | null | undefined>(); const [totalOpen, setTotalOpen] = useState(false); const [deleting, setDeleting] = useState<BudgetItem | null>(null);

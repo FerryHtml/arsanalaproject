@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { auth } from "@/auth";
+import { getSession } from "@/lib/session";
 import { db } from "@/lib/db";
 import { jsonSafe, resourceData } from "@/lib/queries";
 import { Options, Settings } from "@/lib/types";
@@ -9,7 +9,7 @@ import { Consultations } from "@/components/dashboard/consultation";
 import { Consultation } from "@/lib/types";
 import { Reports } from "@/components/dashboard/reports";
 export default async function AdminSection({ params }: { params: Promise<{ section: string }> }) {
-  const { section } = await params; const session = await auth(); if (!session?.user) redirect("/admin/login"); if (session.user.role !== "ADMIN") redirect("/dashboard");
+  const { section } = await params; const session = await getSession(); if (!session?.user) redirect("/admin/login"); if (session.user.role !== "ADMIN") redirect("/dashboard");
   if (section === "consultations") return <Consultations admin items={jsonSafe(await resourceData("consultations", session.user.id, true)) as unknown as Consultation[]} whatsapp="" />;
   if (section === "reports") return <Reports />;
   if (section === "settings") return <SettingsForm

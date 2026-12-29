@@ -47,7 +47,7 @@ export function PhotoGallery({ photos, collage = false }: { photos: Photo[]; col
             aria-label={`Lihat foto ${item.title}`}
             aria-haspopup="dialog"
           >
-            <img src={item.image} alt="" loading="lazy" />
+            <img src={item.image} alt="" loading="lazy" decoding="async" />
             {item.demo && !collage && <span className={styles.inspiration}>Inspirasi</span>}
             {!collage && <span className={styles.expand}><Expand size={17} aria-hidden="true" /></span>}
           </button>

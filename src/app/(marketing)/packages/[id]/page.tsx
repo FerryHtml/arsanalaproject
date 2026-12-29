@@ -3,12 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarCheck, Check, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { db } from "@/lib/db";
+import { getPublicPackage } from "@/lib/public-cache";
 import { money } from "@/lib/utils";
 
 export default async function PackageDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const pkg = await db.package.findFirst({ where: { id, active: true, deletedAt: null }, include: { features: true } });
+  const pkg = await getPublicPackage(id);
   if (!pkg) notFound();
 
   return (
@@ -17,7 +17,7 @@ export default async function PackageDetail({ params }: { params: Promise<{ id: 
       <div className="package-detail">
         <div>
           <ViewTransition name={`package-${pkg.id}`} default="none" share="package-zoom">
-            <img className="detail-photo" src={pkg.image} alt={`Dokumentasi ${pkg.name}`} />
+            <img className="detail-photo" src={pkg.image} alt={`Dokumentasi ${pkg.name}`} decoding="async" />
           </ViewTransition>
           <div className="detail-promises">
             <span><CalendarCheck aria-hidden="true" />Perencanaan acara</span>

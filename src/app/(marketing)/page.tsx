@@ -4,7 +4,7 @@ import { ArrowRight, Star } from "lucide-react";
 import { PackageCard } from "@/components/marketing/package-card";
 import { PhotoGallery } from "@/components/marketing/photo-gallery";
 import { Button } from "@/components/ui/button";
-import { db } from "@/lib/db";
+import { getHomeData } from "@/lib/public-cache";
 import { HeroBackdrop, HomeScene } from "./home-scene";
 import styles from "./home.module.css";
 
@@ -33,16 +33,7 @@ const inspiration = [
 }));
 
 export default async function HomePage() {
-  const [packages, photos, testimonials] = await Promise.all([
-    db.package.findMany({ where: { active: true, deletedAt: null }, include: { features: true }, orderBy: { price: "asc" }, take: 2 }),
-    db.portfolio.findMany({
-      where: { published: true, demo: false },
-      orderBy: { createdAt: "asc" },
-      take: 3,
-      select: { id: true, title: true, image: true, description: true, location: true, demo: true },
-    }),
-    db.testimonial.findMany({ where: { published: true, user: { deletedAt: null } }, include: { user: { select: { name: true } } }, take: 3 }),
-  ]);
+  const { packages, photos, testimonials } = await getHomeData();
 
   return (
     <HomeScene>
